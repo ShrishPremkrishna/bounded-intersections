@@ -1,0 +1,395 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,microtype}
+\usepackage{newunicodechar}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{pdftitle={How large a ground set do bounded intersections need?},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≠}{\ensuremath{\ne}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∉}{\ensuremath{\notin}}
+\newunicodechar{⊆}{\ensuremath{\subseteq}}
+\newunicodechar{∩}{\ensuremath{\cap}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\size}[1]{\lvert #1\rvert}
+
+\title[Bounded intersections]{How large a ground set\\ do bounded intersections need?}
+\author{Shrish Premkrishna}
+\date{December 22, 2026}
+\thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
+\subjclass[2020]{05D05, 05B40}
+\keywords{Intersecting family, restricted intersections, Steiner system, Deza--Erd\H{o}s--Frankl theorem}
+
+\begin{document}
+
+\begin{abstract}
+Let $\F$ be a family of $s$-subsets of an $n$-set in which any two members have at least one and at most $k$ common points, where $2\le k\le s-2$. If $n$ is large, then $\size\F\le\binom{n-1}k/\binom{s-1}k$ by a theorem of Deza, Erd\H{o}s and Frankl. Ago and Katona proved this for $n\ge s^{5/2}$ and asked for the true threshold. Their branching argument, carried further, gives $n\ge\max(2s^2,s^{2+1/k})$. We show that $n\ge4s^2$ is sufficient, which is better when $s>4^k$. For $k=2$ and $s\ge41$ we show that $n\ge s^2-2s+3$ is sufficient, and that $n=s^2-3s+4$ is not if $s-2$ is a prime power. In all upper bounds, equality holds only if $\F$ is a Steiner system with one new point added to all of its blocks. The upper bounds with their equality cases and the construction have been formally verified in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $2\le k\le s-2$, and let $\F$ be a family of $s$-element subsets of an $n$-element set such that
+\begin{equation}\label{eq:bounded}
+ 1\le\size{A\cap B}\le k\qquad\text{for all distinct }A,B\in\F .
+\end{equation}
+Suppose first that all members of $\F$ contain a point $x$. A $k$-set that avoids $x$ is then contained in at most one member, since two such members would have $k+1$ common points. Each member contains $\binom{s-1}k$ of these $k$-sets, so
+\begin{equation}\label{eq:P}
+ \size\F\le P:=\binom{n-1}k\Big/\binom{s-1}k .
+\end{equation}
+Equality holds if and only if every $k$-set that avoids $x$ is contained in exactly one member. In other words, if we remove $x$ from all members we obtain the blocks of a Steiner system $S(k,s-1,n-1)$. We then call $\F$ a \emph{pointed Steiner system}.
+
+Deza, Erd\H{o}s and Frankl~\cite{DEF} proved a general theorem on families with prescribed intersection sizes, which implies that~\eqref{eq:P} holds for every family with~\eqref{eq:bounded} if $n$ is sufficiently large in terms of $s$. For $k=2$ this is older. Deza, Erd\H{o}s and Singhi~\cite[Theorem~6]{DES} proved the slightly sharper bound
+\[
+ \size\F\le\biggl\lfloor\frac{n-1}{s-1}\biggl\lfloor\frac{n-2}{s-2}\biggr\rfloor\biggr\rfloor
+\]
+for all sufficiently large $n$. For small $n$ the bound~\eqref{eq:P} is false. For example, if $n=\binom s2+1$ and there is a biplane, that is a symmetric $2$-$(n,s,2)$ design, then its $n$ blocks pairwise have two common points, while $P<n$ for $k=2$. Biplanes are known only for finitely many $s$.
+
+Ago and Katona~\cite{AK} found a short proof of~\eqref{eq:P} for $n\ge s^{5/2}$. The earlier proofs give no explicit threshold, and Ago and Katona describe the one that comes from the general method as exponential. They suggested that $n\ge s^{2+1/(k-1)}$ might be enough and asked:
+\begin{quote}
+ \emph{What is the real threshold?}
+\end{quote}
+Their proof is a branching argument that stops at sets of three points. If one continues to sets of $k+1$ points, the same argument gives the following.
+
+\begin{proposition}\label{prop:branching}
+Let $2\le k\le s-2$, $n\ge2s^2$ and $n\ge s^{2+1/k}$. Then every family of $s$-subsets of an $n$-set with~\eqref{eq:bounded} satisfies~\eqref{eq:P}, and equality holds if and only if it is a pointed Steiner system.
+\end{proposition}
+
+The method is that of~\cite{AK}, and we include the proof in Section~\ref{sec:branching}. For $k=2$ the condition is $n\ge s^{5/2}$, as in~\cite{AK}. The proposition confirms the suggestion of Ago and Katona if $2s^2\le s^{2+1/(k-1)}$, that is if $k\le1+\log_2s$. For larger $k$ the suggested bound lies between $s^2$ and $2s^2$, and we do not know whether it is sufficient.
+
+Our first theorem removes the factor $s^{1/k}$, which matters when $k$ is small compared to $\log s$.
+
+\begin{theorem}\label{thm:quadratic}
+Let $2\le k\le s-2$ and $n\ge4s^2$. Then every family of $s$-subsets of an $n$-set with~\eqref{eq:bounded} satisfies~\eqref{eq:P}, and equality holds if and only if it is a pointed Steiner system.
+\end{theorem}
+
+This is stronger than Proposition~\ref{prop:branching} if $s>4^k$. If $s\le4^k$, then the proposition is at least as good, and if $s\le2^k$, it says that $n\ge2s^2$ is sufficient.
+
+For $k=2$ we can say more. Here any two members have one or two common points.
+
+\begin{theorem}\label{thm:two}
+Let $k=2$, $s\ge41$ and $n\ge(s-1)^2+2=s^2-2s+3$. Then every family of $s$-subsets of an $n$-set with~\eqref{eq:bounded} satisfies~\eqref{eq:P}, and equality holds if and only if it is a pointed Steiner system.
+\end{theorem}
+
+\begin{theorem}\label{thm:construction}
+Let $k=2$, let $s-2\ge3$ be a prime power and let $n=s^2-3s+4$. Then there is a family of $s$-subsets of an $n$-set with~\eqref{eq:bounded} that has $P+1$ members.
+\end{theorem}
+
+Let $N(s)$ be the least number such that for $k=2$ and all $n\ge N(s)$ the bound~\eqref{eq:P} holds for every family with~\eqref{eq:bounded}. Theorems~\ref{thm:two} and~\ref{thm:construction} determine $N(s)$ up to a linear term for infinitely many $s$.
+
+\begin{corollary}\label{cor:N}
+If $s\ge41$ and $s-2$ is a prime power, then $s^2-3s+5\le N(s)\le s^2-2s+3$.
+\end{corollary}
+
+We do not know where $N(s)$ lies in this interval, nor how far the bounds above are from the truth for $k\ge3$. We have not tried to lower the number $41$ in Theorem~\ref{thm:two}.
+
+\subsection*{Related work}
+Families with~\eqref{eq:bounded} appear under several names. In coding theory, those with $k=2$ are the binary constant weight codes of weight $s$ whose distances are $d=2s-4$ and $d+2$. Landjev and Vorob'ev~\cite{LV} studied codes with distances $d$ and $d+2$ without the condition on the weight. They proved that for fixed $d$ and all large $n$ the best ones come from packings of pairs, and gave explicit thresholds for $d=4$ and $d=6$. In design theory, the blocks of a Steiner system $S(3,s,n)$ pairwise have at most two common points. For intersecting families of such blocks, a theorem of Rands~\cite{Rands} on $t$-designs gives~\eqref{eq:P} with $k=2$ for $n\ge s^3-s^2+1$, and Theorem~\ref{thm:two} covers $n\ge s^2-2s+3$ if $s\ge41$. The M\"obius planes, with $n=(s-1)^2+1$, are one point below this range. Adriaensen showed that their largest intersecting families of circles are formed by the circles through a point, first if the order $s-1$ is even and greater than $2$~\cite{Adr1}, and then for the known planes of odd order greater than $3$~\cite{Adr2}.
+
+\subsection*{Notation}
+In the proofs of the upper bounds we fix a family $\F$ with~\eqref{eq:bounded} and put $M=\size\F$. Let $X$ and $X'$ be independent uniformly random members of $\F$, and
+\[
+ u_i=\Pr(i\in X),\qquad u_{ij}=\Pr(i,j\in X),\qquad Z=\size{X\cap X'},\qquad \mu=\E Z .
+\]
+So $u_{ii}=u_i$, and $\sum_iu_i=s$. Linearity of expectation gives
+\begin{equation}\label{eq:moments}
+ \mu=\sum_iu_i^2,\qquad \E Z^2=\sum_{i,j}u_{ij}^2 .
+\end{equation}
+All sums over $i,j$ run over ordered pairs of points, including $i=j$.
+
+\section{Two lemmas}
+
+\begin{lemma}\label{lem:pack}
+Let $A$ be a set of $a$ points, $1\le a\le k+1$. At most $P_a=\binom{n-a}{k+1-a}/\binom{s-a}{k+1-a}$ members of $\F$ contain $A$.
+\end{lemma}
+\begin{proof}
+A set of $k+1$ points is contained in at most one member. A member that contains $A$ contains $\binom{s-a}{k+1-a}$ sets of size $k+1$ that contain $A$, and there are $\binom{n-a}{k+1-a}$ such sets in all.
+\end{proof}
+
+Here $P_1=P$. As we saw above, to prove Proposition~\ref{prop:branching}, Theorem~\ref{thm:quadratic} or Theorem~\ref{thm:two} it suffices to show that
+\begin{equation}\label{eq:goal}
+ \text{if }M\ge P,\text{ then all members of $\F$ have a common point.}
+\end{equation}
+
+\begin{lemma}\label{lem:var}
+We have $\operatorname{Var}Z\ge\sum_iu_i^2(1-u_i)^2$.
+\end{lemma}
+\begin{proof}
+By Cauchy--Schwarz, $\sum_{i,j}u_{ij}u_iu_j=\E\bigl(\sum_{i\in X}u_i\bigr)^2\ge\bigl(\E\sum_{i\in X}u_i\bigr)^2=\mu^2$. So~\eqref{eq:moments} gives
+\[
+ \sum_{i,j}(u_{ij}-u_iu_j)^2=\E Z^2-2\sum_{i,j}u_{ij}u_iu_j+\mu^2\le\E Z^2-\mu^2 .
+\]
+The terms with $i=j$ on the left are $u_i^2(1-u_i)^2$.
+\end{proof}
+
+\section{The branching argument}\label{sec:branching}
+
+This section follows Ago and Katona~\cite{AK}, who branch up to sets of three points. A \emph{transversal} is a set of points that meets every member of $\F$. Let $\tau$ be the least size of a transversal.
+
+\begin{lemma}\label{lem:branching}
+Let $n\ge2s^2$ and $M\ge P$. If the members of $\F$ have no common point, then every point is in at most $s^k$ members.
+\end{lemma}
+\begin{proof}
+If $A$ is a set of fewer than $\tau$ points, there is a member $B$ that is disjoint from $A$. Every member that contains $A$ meets $B$, so it contains $A\cup\{x\}$ for one of the $s$ points $x\in B$. We call this the branching step.
+
+By assumption $\tau\ge2$. Suppose that $\tau\le k+1$. Every member contains one of the $\tau$ points of a transversal. Starting from these points, we apply the branching step until the sets have $\tau$ points. Hence every member contains one of at most $\tau s^{\tau-1}$ sets of size $\tau$, and $M\le\tau s^{\tau-1}P_\tau$ by Lemma~\ref{lem:pack}. For $2\le a\le k+1$ we have
+\[
+ \frac{P_a}{P_{a-1}}=\frac{s-a+1}{n-a+1}<\frac sn\le\frac1{2s},
+\]
+so $s^{\tau-1}P_\tau<P/2^{\tau-1}$. It follows that $M<P\,\tau/2^{\tau-1}\le P$, a contradiction.
+
+So $\tau\ge k+2$. Starting from any one point, we can apply the branching step until the sets have $k+1$ points. Each of the resulting $s^k$ sets is contained in at most one member.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:branching}]
+Let $M\ge P$, and suppose that the members of $\F$ have no common point. Fix a member $B$. Every member meets $B$, so $M\le s\cdot s^k$ by Lemma~\ref{lem:branching}. On the other hand
+\begin{equation}\label{eq:Plarge}
+ P=\prod_{i=1}^k\frac{n-i}{s-i}>\Bigl(\frac ns\Bigr)^k ,
+\end{equation}
+and $(n/s)^k\ge s^{k+1}$ because $n^k\ge s^{2k+1}$. This contradicts $M\ge P$ and proves~\eqref{eq:goal}.
+\end{proof}
+
+\section{A quadratic threshold for every \texorpdfstring{$k$}{k}}
+
+By Lemma~\ref{lem:branching}, if a family with $M\ge P$ has no common point, then every point is in a small proportion of its members. For the proof of Theorem~\ref{thm:quadratic} we combine this with the following lemma, which bounds $M$ independently of $n$.
+
+\begin{lemma}\label{lem:sample}
+Let $j=k-1$, and suppose that $u_i\le b$ for all points $i$, where $0\le b\le1$ and $jb<1$. Then
+\[
+ M\bigl((1-b)^2-2j^2b\bigr)\le(s-1-j)\Bigl(j\Bigl(\frac s{1-jb}\Bigr)^j+s-1\Bigr).
+\]
+\end{lemma}
+\begin{proof}
+If $X\ne X'$, then $(Z-1)(Z-k)\le0$. If $X=X'$, which has probability $1/M$, then $Z=s$. So $\E(Z-1)(Z-k)\le(s-1)(s-k)/M$, which means that $\operatorname{Var}Z\le(\mu-1)(k-\mu)+(s-1)(s-k)/M$. By Lemma~\ref{lem:var} and $u_i\le b$ we have $\operatorname{Var}Z\ge(1-b)^2\mu$. Also $\mu\ge1$, since $Z\ge1$. Hence
+\begin{equation}\label{eq:var-two}
+ (1-b)^2\le j(\mu-1)+\frac{(s-1)(s-1-j)}M .
+\end{equation}
+
+We now bound $\mu$ from above. Given $X$, choose an ordered list $R$ of $j$ distinct points of $X$ with probability proportional to $\prod_{i\in R}u_i$. The sum of these products over all lists is at least $(1-jb)^j$. Indeed $\sum_{i\in X}u_i$ is the mean of $\size{X\cap X'}$ for the given $X$, which is at least $1$, and removing fewer than $j$ points from $X$ lowers this sum by at most $jb$. Therefore
+\begin{equation}\label{eq:joint}
+ \Pr(X=A,\ R=r)\le\frac{\prod_{i\in r}u_i}{M(1-jb)^j}
+\end{equation}
+for every member $A$ and every list $r$.
+
+Let $a_r$ be the vector of the conditional probabilities $\Pr(i\in X\setminus R\mid R=r)$. Then $\size{a_r}^2$ is the mean size of the intersection of two sets $X\setminus r$ and $X''\setminus r$, where $X$ and $X''$ are drawn independently from the conditional distribution. This size is at most $k-j=1$ if $X\ne X''$, and it is $s-j$ if $X=X''$. Hence
+\[
+ \size{a_r}^2\le1+(s-1-j)\sum_A\Pr(X=A\mid R=r)^2 .
+\]
+After multiplication by $\Pr(R=r)$ the last sum is at most $\max_A\Pr(X=A,R=r)$. We take the mean over $R$ and use~\eqref{eq:joint}. Since $\sum_r\prod_{i\in r}u_i\le(\sum_iu_i)^j=s^j$, this gives
+\begin{equation}\label{eq:aR}
+ \E\size{a_R}^2\le1+\frac{s-1-j}M\Bigl(\frac s{1-jb}\Bigr)^j .
+\end{equation}
+
+Let $u=(u_i)$, so that $\size u^2=\mu$. The mean of $a_R$ is $u$ minus the vector of the probabilities $\Pr(i\in R)$, and $\sum_iu_i\Pr(i\in R)=\E\sum_{i\in R}u_i\le jb$. So $\E\langle u,a_R\rangle\ge\mu-jb$, and
+\[
+ \E\size{a_R}^2\ge\E\bigl(2\langle u,a_R\rangle-\size u^2\bigr)\ge\mu-2jb .
+\]
+We combine this with~\eqref{eq:aR} to bound $\mu-1$ and substitute the result in~\eqref{eq:var-two}. This is the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quadratic}]
+Let $n\ge4s^2$ and $M\ge P$, and suppose that the members of $\F$ have no common point. By Lemma~\ref{lem:branching} every point is in at most $s^k$ members, and by~\eqref{eq:Plarge} we have $M\ge P>(n/s)^k\ge(4s)^k$. So $u_i\le4^{-k}$ for all $i$.
+
+Lemma~\ref{lem:sample} applies with $b=4^{-k}=4^{-(j+1)}$. By induction on $j\ge1$ we have $j^2b\le1/16$. Therefore $(1-b)^2-2j^2b\ge(\frac{15}{16})^2-\frac18>\frac34$, and $(1-jb)^j\ge1-j^2b\ge\frac12$ by Bernoulli's inequality. The lemma gives
+\[
+ \tfrac34M<(s-1-j)(2js^j+s-1)\le(2j+1)s^{j+1} .
+\]
+But $M\ge(4s)^{j+1}$ and $\frac34\cdot4^{j+1}=3\cdot4^j>2j+1$. This is a contradiction and proves~\eqref{eq:goal}.
+\end{proof}
+
+\section{Intersections of size one and two}
+
+We prove Theorem~\ref{thm:two}. Let $k=2$, and put $p=s-1\ge40$ and $v=n-1\ge p^2+1$, so that $P=\frac{v(v-1)}{p(p-1)}$. Assume that
+\begin{equation}\label{eq:large}
+ M\ge P,\qquad\text{that is}\qquad v(v-1)\le p(p-1)M .
+\end{equation}
+Suppose that the members of $\F$ have no common point, so that $u_i<1$ for all $i$. We derive a contradiction, which proves~\eqref{eq:goal}.
+
+If $X\ne X'$, then $(Z-1)(Z-2)=0$, and if $X=X'$, then $(Z-1)(Z-2)=p(p-1)$. Hence
+\begin{equation}\label{eq:second}
+ \E Z^2=3\mu-2+\frac{p(p-1)}M .
+\end{equation}
+
+\subsection*{Step 1: a lower bound for \texorpdfstring{$\mu$}{mu}}
+Every member has $s$ points, so $\sum_ju_{ij}=su_i$ for every $i$. We compare $(u_{ij})$ with a simpler matrix that has the same diagonal and the same row sums. Let
+\[
+ x_i=\frac1{v-1}\Bigl(pu_i-\frac{ps}{2v}\Bigr),\qquad f_{ii}=u_i,\qquad f_{ij}=x_i+x_j\quad(i\ne j).
+\]
+There are $v+1$ points and $\sum_iu_i=s$. So $\sum_ix_i=\frac{ps}{2v}$ and $\sum_jf_{ij}=u_i+(v-1)x_i+\sum_jx_j=su_i$. The matrix $(u_{ij}-f_{ij})$ is therefore symmetric with zero diagonal and zero row sums. It follows that $\sum_{i,j}(u_{ij}-f_{ij})f_{ij}=\sum_{i,j}(u_{ij}-f_{ij})(x_i+x_j)=0$, and
+\begin{equation}\label{eq:projection}
+ \E Z^2=\sum_{i,j}u_{ij}^2\ge\sum_{i,j}f_{ij}^2=\sum_{i,j}f_{ij}u_{ij}=\mu+2p\sum_ix_iu_i=\mu+\frac{2p}{v-1}\Bigl(p\mu-\frac{ps^2}{2v}\Bigr).
+\end{equation}
+We insert~\eqref{eq:second} and multiply by $v(v-1)$. With $s=p+1$ the result can be written as
+\begin{equation}\label{eq:key}
+ 2(v-1-p^2)(\mu v-v-p^2)\ge p(p-1)\Bigl(p(p-1)-\frac{v(v-1)}M\Bigr).
+\end{equation}
+By~\eqref{eq:large} the right side is not negative. If $v=p^2+1$, then the left side is $0$. So equality holds in~\eqref{eq:large}, which means that $p(p^2+1)=(p-1)M$. But $p(p^2+1)\equiv2\pmod{p-1}$, and $p-1$ does not divide $2$. Hence $v>p^2+1$, and~\eqref{eq:key} gives
+\begin{equation}\label{eq:mu}
+ \mu\ge1+\lambda,\qquad\text{where }\lambda=\frac{p^2}v<1 .
+\end{equation}
+
+\subsection*{Step 2: small quantities}
+Since $(p-1)^2\le v-1$ and $(p-1)^2v\le p^2(v-1)$, \eqref{eq:large} implies
+\begin{equation}\label{eq:small}
+ \frac pv\le\frac1{40},\qquad\frac{p-1}M\le\frac{p(p-1)^2}{v(v-1)}\le\frac pv\le\frac1{40},\qquad\frac{p(p-1)}M\le\frac{p^2(p-1)^2}{v(v-1)}\le\lambda^2 .
+\end{equation}
+By Lemma~\ref{lem:pack} with $a=2$, two distinct points are in at most $\frac{v-1}{p-1}$ members. So by~\eqref{eq:large}
+\begin{equation}\label{eq:pair}
+ u_{ij}\le\frac{v-1}{(p-1)M}\le\frac pv\le\frac1{40}\qquad(i\ne j).
+\end{equation}
+Finally $Z\le2$ unless $X=X'$, so $\mu\le2+\frac{p-1}M\le2+\frac1{40}$.
+
+\subsection*{Step 3: no point is in more than \texorpdfstring{$\frac7{10}$}{7/10} of the members}
+Fix a point $i$ and let $b=u_i$. For $j\ne i$ let $c_j=\Pr(j\in X,\ i\notin X)=u_j-u_{ij}$. Then $\sum_{j\ne i}c_j^2$ is the mean of $Z$ on the event that neither $X$ nor $X'$ contains $i$, which has probability $(1-b)^2$. On this event $Z\le2$ unless $X=X'$, so
+\[
+ \sum_{j\ne i}c_j^2\le2(1-b)^2+\frac{(p-1)(1-b)}M .
+\]
+Moreover $u_j^2=c_j^2+u_{ij}(u_j+c_j)\le c_j^2+\frac pv(u_j+c_j)$ by~\eqref{eq:pair}. We have $\sum_{j\ne i}u_j=p+1-b$ and $\sum_{j\ne i}u_{ij}=pb$, hence $\sum_{j\ne i}(u_j+c_j)=2(p+1-b)-pb$. Altogether
+\[
+ 1+\frac{p^2}v\le\mu\le b^2+\frac pv\bigl(2(p+1)-(p+2)b\bigr)+2(1-b)^2+\frac{(p-1)(1-b)}M .
+\]
+The difference of the right side and the left side is
+\[
+ (1-b)\Bigl(1+\frac{p(p+2)}v+\frac{p-1}M-3b\Bigr).
+\]
+Since $b<1$, the second factor is not negative. By~\eqref{eq:mu} and~\eqref{eq:small} this gives $3b\le1+1+\frac2{40}+\frac1{40}$, and so $b\le\frac7{10}$.
+
+\subsection*{Step 4: a weighted count}
+Let $g_i=u_i^2(2-u_i)$ and $T=\sum_iu_ig_i$. Then $u_i^2(1-u_i)^2=u_i^2-u_ig_i$, so Lemma~\ref{lem:var} says that $T\ge\mu-\operatorname{Var}Z$. By~\eqref{eq:second}, \eqref{eq:mu} and~\eqref{eq:small},
+\[
+ T\ge\mu-\E Z^2+\mu^2=1+(\mu-1)^2-\frac{p(p-1)}M\ge1+\lambda^2-\lambda^2=1 .
+\]
+Since $T\le2\sum_iu_i^3$, we have $\sum_ig_i=2\mu-\sum_iu_i^3\le2\mu-\frac T2\le2\bigl(2+\tfrac1{40}\bigr)-\frac12=\frac{71}{20}$. The function $u^2(2-u)$ increases on $[0,1]$, so Step~3 gives $g_i\le\frac{49}{100}\cdot\frac{13}{10}=\frac{637}{1000}$.
+
+The random variable $G=\sum_{i\in X}g_i$ has mean $T$ and second moment $\sum_{i,j}g_ig_ju_{ij}$. We bound the terms with $i=j$ by the maximum of $g_i$ and the other ones by~\eqref{eq:pair}. This gives
+\[
+ T^2\le\E G^2\le\frac{637}{1000}\,T+\frac1{40}\Bigl(\sum_ig_i\Bigr)^2\le\frac{637}{1000}\,T+\frac1{40}\Bigl(\frac{71}{20}\Bigr)^2<(0.637+0.316)\,T<T,
+\]
+where the third step uses $T\ge1$. So $T<1$, a contradiction. This completes the proof of Theorem~\ref{thm:two}. \qed
+
+\section{The construction}
+
+We prove Theorem~\ref{thm:construction}. Let $q=s-2\ge3$ be a prime power and $K$ a field with $q$ elements. The $n=q^2+q+2=s^2-3s+4$ points are the $q^2$ points of the affine plane $K^2$ and $q+2$ further points, which we call labels: one label $[m]$ for each $m\in K$, and two labels $\infty$ and $*$. Choose a map $\varphi:K\to K$ such that
+\begin{equation}\label{eq:phi}
+ \varphi(m)\ne m\quad\text{and}\quad\varphi(\varphi(m))\ne m\qquad\text{for all }m\in K .
+\end{equation}
+For example, take three distinct elements of $K$, let $\varphi$ permute them cyclically and map all other elements to the first of them. The blocks are the following $s$-sets.
+\begin{itemize}
+\item For each line $y=mx+c$, its $q$ points, the label $[m]$, and a second label. The second label is $*$ if the line does not meet the parabola $y=x^2$, and $[\varphi(m)]$ if it does.
+\item For each line $x=c$, its $q$ points and the labels $\infty$ and $[0]$.
+\item The $q$ points of the parabola $y=x^2$ and the labels $\infty$ and $*$.
+\item The set of all $q+2$ labels.
+\end{itemize}
+These are $q^2+q+2=n$ blocks. We check that two different ones have one or two common points. This also shows that they are $n$ different sets, because $s>2$.
+
+The last block has exactly two points in common with each of the others. Parallel lines are disjoint and share the label $[m]$, or $\infty$ if they are vertical. No block given by a line has more than two labels, so parallel lines have one or two common points. Two lines $y=mx+c$ and $y=m'x+c'$ with $m\ne m'$ meet in one point of the plane. If they had both labels in common, then $\varphi(m)=m'$ and $\varphi(m')=m$, against~\eqref{eq:phi}. So they have at most one common label. A vertical and a nonvertical line meet in one point of the plane, and they have at most the label $[0]$ in common, because $\infty$ belongs only to the vertical one.
+
+Consider the parabola. A vertical line meets it in one point and shares the label $\infty$. A line $y=mx+c$ meets it in at most two points. If it meets it at all, its labels are $[m]$ and $[\varphi(m)]$, and there is no common label. If it does not, the only common point is $*$.
+
+Finally $n-1=q^2+q+1$ and $n-2=q(q+1)=(s-1)(s-2)$, so that $P=\frac{(n-1)(n-2)}{(s-1)(s-2)}=n-1$. The family has $n=P+1$ members. \qed
+
+\section{Remarks}
+
+\textbf{Where $(s-1)^2+2$ comes from.} The factor $v-1-p^2$ in~\eqref{eq:key} vanishes at $n=(s-1)^2+2$. For smaller $n$ it is negative, and~\eqref{eq:key} no longer gives a lower bound for $\mu$. The inequality~\eqref{eq:projection} behind it is one of the inequalities in Delsarte's linear programming bound~\cite{Del}: the sum $\sum_{i,j}(u_{ij}-f_{ij})^2$ is a positive multiple of the squared length of the projection of the characteristic vector of $\F$ onto the second eigenspace of the Johnson scheme. In the cases we computed, linear programming alone is not enough for larger $n$. For $5\le s\le12$ the linear programming bound is greater than $P$ at $n=(s-1)^2+3$ and at $n=2s^2$, and for $s=12$ and $n=288$ it is more than $3P$. Steps 3 and 4 go beyond it by using the frequencies of the individual points.
+
+\textbf{The remaining interval.} Theorems~\ref{thm:two} and~\ref{thm:construction} leave open the $s-2$ values of $n$ from $s^2-3s+5$ to $s^2-2s+2$. At the last one, $n=(s-1)^2+1$, an affine plane of order $s-1$ gives a pointed Steiner system.
+
+\textbf{The case $k=1$.} If any two members have exactly one common point, the threshold has a different order. A theorem of Deza~\cite{Deza} says that such a family has a common point if it has more than $s^2-s+1$ members. Hence $\size\F\le\frac{n-1}{s-1}$ for $n\ge s^3-2s^2+2s$, see~\cite[Theorem~2]{DES}. If there is a projective plane of order $s-1$, then its $s^2-s+1$ lines show that the bound fails for the next smaller value of $n$. So the exponent $2+\frac1k$ of the branching argument is the right one for $k=1$, but not for $k=2$.
+
+\section{Formal verification}\label{sec:lean}
+
+Proposition~\ref{prop:branching}, Theorems~\ref{thm:quadratic}, \ref{thm:two} and~\ref{thm:construction} and Corollary~\ref{cor:N} have been checked in Lean~4~\cite{Lean} using the library mathlib~\cite{mathlib}. The source is distributed with this paper. The definitions and statements are the following.
+\begin{verbatim}
+  def IsBounded {n : ℕ} (s k : ℕ) (F : Finset (Finset (Fin n))) : Prop :=
+    (∀ A ∈ F, #A = s) ∧
+      ∀ A ∈ F, ∀ B ∈ F, A ≠ B → 1 ≤ #(A ∩ B) ∧ #(A ∩ B) ≤ k
+
+  def packingBound (n s k : ℕ) : ℚ :=
+    ((n-1).choose k : ℚ) / ((s-1).choose k : ℚ)
+
+  def IsPointedSteiner {n : ℕ} (k : ℕ)
+      (F : Finset (Finset (Fin n))) (x : Fin n) : Prop :=
+    (∀ A ∈ F, x ∈ A) ∧
+      ∀ K : Finset (Fin n), #K = k → x ∉ K → ∃! A, A ∈ F ∧ K ⊆ A
+
+  theorem branching_threshold (hk : 2 ≤ k) (hs : k + 2 ≤ s)
+      (hn : 2 * s^2 ≤ n) (hp : s^(2 * k + 1) ≤ n^k)
+      (hF : IsBounded s k F) :
+      (#F : ℚ) ≤ packingBound n s k ∧
+        ((#F : ℚ) = packingBound n s k ↔ ∃ x, IsPointedSteiner k F x)
+
+  theorem quadratic_threshold (hk : 2 ≤ k) (hs : k + 2 ≤ s)
+      (hn : 4 * s^2 ≤ n) (hF : IsBounded s k F) :
+      (#F : ℚ) ≤ packingBound n s k ∧
+        ((#F : ℚ) = packingBound n s k ↔ ∃ x, IsPointedSteiner k F x)
+
+  theorem one_or_two_threshold (hs : 41 ≤ s) (hn : (s-1)^2 + 2 ≤ n)
+      (hF : IsBounded s 2 F) :
+      (#F : ℚ) ≤ packingBound n s 2 ∧
+        ((#F : ℚ) = packingBound n s 2 ↔ ∃ x, IsPointedSteiner 2 F x)
+
+  theorem construction (q : ℕ) (hq : IsPrimePow q) (h3 : 3 ≤ q) :
+      ∃ F : Finset (Finset (Fin (q^2 + q + 2))), IsBounded (q + 2) 2 F ∧
+        (#F : ℚ) = packingBound (q^2 + q + 2) (q + 2) 2 + 1
+
+  def Sufficient (s k N : ℕ) : Prop :=
+    ∀ n, N ≤ n → ∀ F : Finset (Finset (Fin n)), IsBounded s k F →
+      (#F : ℚ) ≤ packingBound n s k
+
+  theorem sufficient_bounds (s : ℕ) (hs : 41 ≤ s) :
+      Sufficient s 2 (s^2 - 2 * s + 3) ∧
+        (IsPrimePow (s - 2) → ∀ N, Sufficient s 2 N → s^2 - 3 * s + 5 ≤ N)
+\end{verbatim}
+Here \texttt{Finset (Fin n)} is the type of subsets of an $n$-element set and \texttt{\#A} is the number of elements of~\texttt{A}. The variables \texttt{n}, \texttt{s}, \texttt{k} and \texttt{F} range over all natural numbers and all families. The five theorems are, in this order, Proposition~\ref{prop:branching}, Theorems~\ref{thm:quadratic}, \ref{thm:two} and~\ref{thm:construction}, and Corollary~\ref{cor:N}. The proofs depend on no axioms beyond the three standard ones of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}). They follow the arguments above up to some reorganization. For example, the branching argument follows a single branch that starts at a point of largest degree and does not mention~$\tau$, and in Lemma~\ref{lem:sample} the points are sampled as an unordered set. The remarks in the previous section are not part of the formalization.
+
+\section*{Use of artificial intelligence}
+
+AI agents (OpenAI Codex and Anthropic Claude) produced the mathematical arguments, the Lean formalization, the literature search and the text of this paper. As of the date above, no person has checked the paper. The literature search found no earlier proof of the theorems, but it was not exhaustive, and no claim of priority is made.
+
+\begin{thebibliography}{99}
+
+\bibitem{Adr1} S.~Adriaensen, Erd\H{o}s--Ko--Rado theorems for ovoidal circle geometries and polynomials over finite fields, \emph{Linear Algebra Appl.} \textbf{643} (2022), 1--38. \href{https://doi.org/10.1016/j.laa.2022.02.013}{doi:10.1016/j.laa.2022.02.013}.
+
+\bibitem{Adr2} S.~Adriaensen, Stability of Erd\H{o}s--Ko--Rado theorems in circle geometries, \emph{J. Combin. Des.} \textbf{30} (2022), no.~11, 689--715. \href{https://doi.org/10.1002/jcd.21854}{doi:10.1002/jcd.21854}.
+
+\bibitem{AK} K.~Ago and G.~O.~H. Katona, Intersecting families with bounded intersections, preprint, 2026. \href{https://arxiv.org/abs/2604.20529v3}{arXiv:2604.20529v3}. (Theorem~1.7, Section~3 for biplanes, and Section~4 for the question.)
+
+\bibitem{Del} P.~Delsarte, \emph{An algebraic approach to the association schemes of coding theory}, Philips Res. Rep. Suppl. \textbf{10} (1973).
+
+\bibitem{Deza} M.~Deza, Solution d'un probl\`eme de Erd\H{o}s--Lov\'asz, \emph{J. Combin. Theory Ser.~B} \textbf{16} (1974), no.~2, 166--167. \href{https://doi.org/10.1016/0095-8956(74)90059-8}{doi:10.1016/0095-8956(74)90059-8}.
+
+\bibitem{DEF} M.~Deza, P.~Erd\H{o}s and P.~Frankl, Intersection properties of systems of finite sets, \emph{Proc. London Math. Soc.} (3) \textbf{36} (1978), no.~2, 369--384. \href{https://doi.org/10.1112/plms/s3-36.2.369}{doi:10.1112/plms/s3-36.2.369}.
+
+\bibitem{DES} M.~Deza, P.~Erd\H{o}s and N.~M. Singhi, Combinatorial problems on subsets and their intersections, in \emph{Studies in Foundations and Combinatorics}, Adv. Math. Suppl. Stud. \textbf{1}, Academic Press, 1978, pp.~259--265. (Theorem~6, formula~(21).)
+
+\bibitem{LV} I.~Landjev and K.~Vorob'ev, On binary codes with distances $d$ and $d+2$, \emph{Des. Codes Cryptogr.} \textbf{93} (2025), no.~10, 4313--4322. \href{https://doi.org/10.1007/s10623-025-01684-y}{doi:10.1007/s10623-025-01684-y}.
+
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, pp.~367--381. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{Lean} L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, pp.~625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{Rands} B.~M.~I. Rands, An extension of the Erd\H{o}s, Ko, Rado theorem to $t$-designs, \emph{J. Combin. Theory Ser.~A} \textbf{32} (1982), no.~3, 391--395. \href{https://doi.org/10.1016/0097-3165(82)90055-3}{doi:10.1016/0097-3165(82)90055-3}.
+
+\end{thebibliography}
+
+\end{document}

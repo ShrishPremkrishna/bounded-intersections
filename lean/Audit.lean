@@ -1,0 +1,7 @@
+import BoundedIntersections
+
+#print axioms BoundedIntersections.branching_threshold
+#print axioms BoundedIntersections.quadratic_threshold
+#print axioms BoundedIntersections.one_or_two_threshold
+#print axioms BoundedIntersections.construction
+#print axioms BoundedIntersections.sufficient_bounds
